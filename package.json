@@ -3,7 +3,12 @@
   "displayName": "Local Agent Scheduler",
   "description": "Schedule the Cursor terminal agent on this Mac. Windows and Claude come in later phases.",
   "version": "0.1.0",
-  "publisher": "local",
+  "publisher": "gyanendrasinghpanwar",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gyanendrasinghpanwar/local-agent-scheduler"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -59,7 +64,9 @@
     }
   },
   "scripts": {
-    "compile": "tsc -p ./"
+    "compile": "tsc -p ./",
+    "vscode:prepublish": "npm run compile",
+    "publish:openvsx": "bash scripts/publish-openvsx.sh"
   },
   "devDependencies": {
     "@types/node": "^20.17.0",
