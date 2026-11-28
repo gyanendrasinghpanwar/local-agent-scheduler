@@ -36,6 +36,7 @@ export function activate(context: vscode.ExtensionContext): void {
     tree,
     watchVisibility,
     { dispose: () => refreshTimer && clearInterval(refreshTimer) },
+    vscode.window.registerFileDecorationProvider(schedules),
     vscode.commands.registerCommand("localAgentScheduler.addSchedule", () => addSchedule(store, schedules)),
     vscode.commands.registerCommand("localAgentScheduler.editSchedule", (job?: ScheduleJob) =>
       editSchedule(store, schedules, job),

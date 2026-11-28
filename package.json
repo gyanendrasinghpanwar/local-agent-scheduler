@@ -2,7 +2,7 @@
   "name": "local-agent-scheduler",
   "displayName": "Local Agent Scheduler",
   "description": "Schedule the Cursor terminal agent on a Mac or Windows PC.",
-  "version": "0.3.3",
+  "version": "0.3.5",
   "publisher": "gyanendrasinghpanwar",
   "license": "GPL-3.0-only",
   "repository": {
@@ -103,26 +103,6 @@
           "command": "localAgentScheduler.removeSchedule",
           "when": "view == localAgentScheduler.schedules",
           "group": "inline"
-        },
-        {
-          "command": "localAgentScheduler.editSchedule",
-          "when": "view == localAgentScheduler.schedules",
-          "group": "1_modify"
-        },
-        {
-          "command": "localAgentScheduler.removeSchedule",
-          "when": "view == localAgentScheduler.schedules",
-          "group": "1_modify"
-        },
-        {
-          "command": "localAgentScheduler.openResult",
-          "when": "view == localAgentScheduler.schedules && viewItem == resultReady",
-          "group": "2_open"
-        },
-        {
-          "command": "localAgentScheduler.openSchedule",
-          "when": "view == localAgentScheduler.schedules",
-          "group": "2_open"
         }
       ]
     }
