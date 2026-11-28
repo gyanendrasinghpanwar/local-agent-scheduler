@@ -54,7 +54,7 @@ Compile with `npm run compile`. Run `npm test` before changing schedule, result-
 
 Cursor installs this from Open VSX. A separate VSIX upload is not required.
 
-Before publishing again, bump `version` in `package.json`. Then run `npm run publish:openvsx`. That script builds the package and publishes it. The current published version is 0.2.0.
+Before publishing again, bump `version` in `package.json`. Then run `npm run publish:openvsx`. That script builds the package and publishes it. The current published version is 0.3.6.
 
 The Open VSX token stays in `~/.config/open-vsx-token`, or in `.open-vsx-token` in this folder. `.open-vsx-token` is gitignored. Never commit or paste the token.
 

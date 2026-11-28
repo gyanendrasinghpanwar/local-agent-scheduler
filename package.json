@@ -2,7 +2,7 @@
   "name": "local-agent-scheduler",
   "displayName": "Local Agent Scheduler",
   "description": "Schedule the Cursor terminal agent on a Mac or Windows PC.",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "publisher": "gyanendrasinghpanwar",
   "license": "GPL-3.0-only",
   "repository": {
