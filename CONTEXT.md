@@ -50,6 +50,14 @@ The name stays generic because phase 3 can add Claude. Do not start phase 3 unle
 
 Compile with `npm run compile`. Press F5 in this folder to open an Extension Development Host.
 
+## Publishing
+
+Cursor installs this from Open VSX. A separate VSIX upload is not required.
+
+Before publishing again, bump `version` in `package.json`. Then run `npm run publish:openvsx`. That script builds the package and publishes it. The current published version is 0.2.0.
+
+The Open VSX token stays in `~/.config/open-vsx-token`, or in `.open-vsx-token` in this folder. `.open-vsx-token` is gitignored. Never commit or paste the token.
+
 ## Decisions to keep
 
 - One extension package. Platform and runner differences stay behind the existing Mac code, not a second repo.
