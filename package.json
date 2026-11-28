@@ -2,7 +2,7 @@
   "name": "local-agent-scheduler",
   "displayName": "Local Agent Scheduler",
   "description": "Schedule the Cursor terminal agent on a Mac or Windows PC.",
-  "version": "0.3.0",
+  "version": "0.3.3",
   "publisher": "gyanendrasinghpanwar",
   "license": "GPL-3.0-only",
   "repository": {
@@ -65,6 +65,16 @@
         "icon": "$(go-to-file)"
       }
     ],
+    "configuration": {
+      "title": "Local Agent Scheduler",
+      "properties": {
+        "localAgentScheduler.liveSearch": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let answer-only jobs look up live web pages. They still cannot change files or run commands. Turning this on or off updates saved answer-only schedules."
+        }
+      }
+    },
     "menus": {
       "view/title": [
         {
@@ -119,6 +129,7 @@
   },
   "scripts": {
     "compile": "tsc -p ./",
+    "test": "tsc -p tsconfig.test.json && node --test out-test/test/schedule.test.js",
     "vscode:prepublish": "npm run compile",
     "publish:openvsx": "bash scripts/publish-openvsx.sh"
   },

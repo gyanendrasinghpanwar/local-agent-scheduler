@@ -10,13 +10,13 @@ import {
   supportsThisComputer,
   uninstallJob,
 } from "./scheduler";
-import { formatWhen } from "./time";
+import { formatWhen, parseTime } from "./time";
 import { ScheduleTree } from "./scheduleTree";
 import { JobStore } from "./store";
 import { FileAccess, Repeat, ScheduleJob, WakeMode } from "./types";
 
 export function activate(context: vscode.ExtensionContext): void {
-  const store = new JobStore(vscode.Uri.joinPath(context.globalStorageUri, "schedules.json"));
+  const store = new JobStore(vscode.Uri.joinPath(context.globalStorageUri, "schedules.json").fsPath);
   const schedules = new ScheduleTree(store);
   const tree = vscode.window.createTreeView("localAgentScheduler.schedules", { treeDataProvider: schedules });
   let refreshTimer: NodeJS.Timeout | undefined;
@@ -45,10 +45,34 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand("localAgentScheduler.openSchedule", (job: ScheduleJob) => openSchedule(job)),
     vscode.commands.registerCommand("localAgentScheduler.openResult", (job: ScheduleJob) => openResult(job)),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration("localAgentScheduler.liveSearch")) {
+        void applyLiveSearch(store);
+      }
+    }),
   );
+  void applyLiveSearch(store);
 }
 
 export function deactivate(): void {}
+
+function liveSearchEnabled(): boolean {
+  return vscode.workspace.getConfiguration("localAgentScheduler").get("liveSearch") === true;
+}
+
+async function applyLiveSearch(store: JobStore): Promise<void> {
+  const enabled = liveSearchEnabled();
+  for (const job of await store.list()) {
+    if (job.fileAccess !== "answer-only") {
+      continue;
+    }
+    await installJob(job, nextRun(job.hour, job.minute), enabled).catch((error: unknown) => {
+      void vscode.window.showErrorMessage(
+        `Could not update “${job.name}” for live search. ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+  }
+}
 
 async function addSchedule(store: JobStore, schedules: ScheduleTree): Promise<void> {
   if (!supportsThisComputer()) {
@@ -101,7 +125,7 @@ async function addSchedule(store: JobStore, schedules: ScheduleTree): Promise<vo
   };
 
   try {
-    await installJob(job, when);
+    await installJob(job, when, liveSearchEnabled());
     if (job.wake !== "none") {
       await scheduleWake(job, when);
     }
@@ -153,14 +177,14 @@ async function editSchedule(store: JobStore, schedules: ScheduleTree, job?: Sche
   };
   try {
     await uninstallJob(existing);
-    await installJob(updated, when);
+    await installJob(updated, when, liveSearchEnabled());
     if (updated.wake !== "none") {
       await scheduleWake(updated, when);
     }
     await store.replace(updated);
     schedules.refresh();
   } catch (error) {
-    await installJob(existing, nextRun(existing.hour, existing.minute)).catch(() => undefined);
+    await installJob(existing, nextRun(existing.hour, existing.minute), liveSearchEnabled()).catch(() => undefined);
     void vscode.window.showErrorMessage(
       `Could not update the schedule. ${error instanceof Error ? error.message : String(error)}`,
     );
@@ -274,7 +298,7 @@ async function askForSchedule(onWindows: boolean, current?: ScheduleJob): Promis
     [
       {
         label: "Save the answer only",
-        description: "The agent does not change files",
+        description: "The agent does not change files. Live search is a setting",
         fileAccess: "answer-only" as FileAccess,
       },
       {
@@ -361,7 +385,9 @@ function summary(draft: ScheduleDraft, when: Date, onWindows: boolean, loggedIn:
     draft.repeat === "once" ? `The next run is ${formatWhen(when)}.` : "It repeats every day.",
     draft.fileAccess === "edit-folder"
       ? "The agent may change files in the chosen folder."
-      : "The agent will only write its answer into that folder.",
+      : liveSearchEnabled()
+        ? "Live Search is on. The agent may look up live web pages. It will not change files or run commands."
+        : "The agent will only write its answer. Turn on Local Agent Scheduler: Live Search in Settings to look up live pages.",
     draft.wake === "none"
       ? onWindows
         ? "The PC must be awake."
@@ -419,19 +445,6 @@ async function pickJob(store: JobStore, title: string): Promise<ScheduleJob | un
     { title, ignoreFocusOut: true },
   );
   return pick?.job;
-}
-
-function parseTime(value: string): { hour: number; minute: number } | undefined {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
-  if (!match) {
-    return undefined;
-  }
-  const hour = Number(match[1]);
-  const minute = Number(match[2]);
-  if (hour > 23 || minute > 59) {
-    return undefined;
-  }
-  return { hour, minute };
 }
 
 function formatClock(hour: number, minute: number): string {

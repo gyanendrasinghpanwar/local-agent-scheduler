@@ -20,12 +20,12 @@ export async function cursorAgentLoggedIn(agentPath: string): Promise<boolean> {
   return mac.cursorAgentLoggedIn(agentPath);
 }
 
-export async function installJob(job: ScheduleJob, when: Date): Promise<void> {
+export async function installJob(job: ScheduleJob, when: Date, liveSearch = false): Promise<void> {
   if (process.platform === "win32") {
-    await windows.installJob(job, when);
+    await windows.installJob(job, when, liveSearch);
     return;
   }
-  await mac.installJob(job, when);
+  await mac.installJob(job, when, liveSearch);
 }
 
 export async function uninstallJob(job: ScheduleJob): Promise<void> {

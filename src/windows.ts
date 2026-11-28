@@ -32,10 +32,10 @@ export async function findCursorAgent(): Promise<string | undefined> {
   }
 }
 
-export async function installJob(job: ScheduleJob, when: Date): Promise<void> {
+export async function installJob(job: ScheduleJob, when: Date, liveSearch = false): Promise<void> {
   await fs.mkdir(job.folder, { recursive: true });
   await fs.writeFile(promptPath(job), job.prompt, "utf8");
-  await fs.writeFile(scriptPath(job), scriptFor(job), "utf8");
+  await fs.writeFile(scriptPath(job), scriptFor(job, liveSearch), "utf8");
   await runPowerShell(registerCommand(job, when));
 }
 
@@ -54,11 +54,25 @@ function scriptPath(job: ScheduleJob): string {
   return path.join(job.folder, `${job.id}.ps1`);
 }
 
-function scriptFor(job: ScheduleJob): string {
+const fetchOnlyConfigJson =
+  '{"permissions":{"allow":["WebFetch(*)"],"deny":[]},"approvalMode":"allowlist","autoAcceptWebSearch":true}';
+
+function fetchOnlySetup(): string {
+  return `$cfg = Join-Path $env:LOCALAPPDATA 'local-agent-scheduler\\answer-only-config'
+New-Item -ItemType Directory -Force -Path $cfg | Out-Null
+Set-Content -Path (Join-Path $cfg 'cli-config.json') -Value '${fetchOnlyConfigJson}' -Encoding utf8
+$env:CURSOR_CONFIG_DIR = $cfg
+`;
+}
+
+export function scriptFor(job: ScheduleJob, liveSearch = false): string {
+  const fetchOnly = job.fileAccess === "answer-only" && liveSearch;
   const mode =
-    job.fileAccess === "answer-only"
-      ? "'-p','--mode','ask','--trust'"
-      : "'-p','--force','--trust'";
+    job.fileAccess === "edit-folder"
+      ? "'-p','--force','--trust'"
+      : fetchOnly
+        ? "'-p','--trust','--sandbox','enabled'"
+        : "'-p','--mode','ask','--trust'";
   const once =
     job.repeat === "once"
       ? `Unregister-ScheduledTask -TaskName ${ps(job.id)} -TaskPath ${ps(taskFolder)} -Confirm:$false -ErrorAction SilentlyContinue`
@@ -69,7 +83,7 @@ $dir = ${ps(job.folder)}
 $prompt = [System.IO.File]::ReadAllText(${ps(promptPath(job))}, [System.Text.UTF8Encoding]::new($false))
 $out = Join-Path $dir ${ps(`${job.id}.txt`)}
 $agent = ${ps(job.agentPath)}
-$flags = @(${mode}, '--workspace', $dir, '--output-format', 'text')
+${fetchOnly ? fetchOnlySetup() : ""}$flags = @(${mode}, '--workspace', $dir, '--output-format', 'text')
 $result = & $agent @flags $prompt 2>&1 | Out-String
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
 [System.IO.File]::WriteAllText($out, ("----- {0} -----{1}{2}{1}exit:{3}" -f $stamp, [Environment]::NewLine, $result, $LASTEXITCODE))
@@ -81,7 +95,7 @@ ${once}
 `;
 }
 
-function registerCommand(job: ScheduleJob, when: Date): string {
+export function registerCommand(job: ScheduleJob, when: Date): string {
   const at = `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
   const trigger =
     job.repeat === "daily"

@@ -11,6 +11,7 @@ Built.
 - Saves the prompt, the script, and the result in a folder you choose.
 - Registers a Mac LaunchAgent for a one-time or daily time.
 - Warns that `agent` must be installed and logged in.
+- Answer-only jobs stay in ask mode. **Local Agent Scheduler: Live Search** in Settings lets those jobs look up live pages without file edits or shell commands. It is off until turned on.
 - Can wake a sleeping Mac one minute before the job. The lid must be open, and you must already be logged in.
 - A daily wake replaces the Mac’s existing repeating power schedule, and the extension asks before it does that.
 

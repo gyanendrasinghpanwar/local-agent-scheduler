@@ -60,11 +60,13 @@ export function formatPmset(date: Date): string {
   return `${month}/${day}/${year} ${hour}:${minute}:00`;
 }
 
-export async function installJob(job: ScheduleJob, when: Date): Promise<void> {
+export async function installJob(job: ScheduleJob, when: Date, liveSearch = false): Promise<void> {
   await fs.mkdir(job.folder, { recursive: true });
+  await fs.mkdir(supportDir(), { recursive: true });
+  await fs.mkdir(path.dirname(logPath(job)), { recursive: true });
   await fs.mkdir(path.dirname(plistPath(job)), { recursive: true });
   await fs.writeFile(promptPath(job), job.prompt, "utf8");
-  await fs.writeFile(scriptPath(job), scriptFor(job), { encoding: "utf8", mode: 0o755 });
+  await fs.writeFile(scriptPath(job), scriptFor(job, liveSearch), { encoding: "utf8", mode: 0o755 });
   await fs.writeFile(plistPath(job), plistFor(job, when), "utf8");
 
   const domain = `gui/${process.getuid?.() ?? os.userInfo().uid}`;
@@ -103,19 +105,37 @@ export async function cancelDailyWake(): Promise<void> {
   await admin("pmset repeat cancel");
 }
 
+function supportDir(): string {
+  return path.join(os.homedir(), "Library", "Application Support", "local-agent-scheduler");
+}
+
+export function logPath(job: ScheduleJob): string {
+  return path.join(os.homedir(), "Library", "Logs", "local-agent-scheduler", `${job.id}.log`);
+}
+
 function promptPath(job: ScheduleJob): string {
-  return path.join(job.folder, `${job.id}.prompt.txt`);
+  return path.join(supportDir(), `${job.id}.prompt.txt`);
 }
 
 function scriptPath(job: ScheduleJob): string {
-  return path.join(job.folder, `${job.id}.sh`);
+  return path.join(supportDir(), `${job.id}.sh`);
 }
 
-function scriptFor(job: ScheduleJob): string {
+const fetchOnlyConfig = path.join(supportDir(), "answer-only-config");
+
+function fetchOnlySetup(): string {
+  return `mkdir -p ${quote(fetchOnlyConfig)}
+cat > ${quote(path.join(fetchOnlyConfig, "cli-config.json"))} <<'EOF'
+{"permissions":{"allow":["WebFetch(*)"],"deny":[]},"approvalMode":"allowlist","autoAcceptWebSearch":true}
+EOF
+export CURSOR_CONFIG_DIR=${quote(fetchOnlyConfig)}
+`;
+}
+
+export function scriptFor(job: ScheduleJob, liveSearch = false): string {
+  const fetchOnly = job.fileAccess === "answer-only" && liveSearch;
   const modeFlags =
-    job.fileAccess === "answer-only"
-      ? "--mode ask --trust"
-      : "--force --trust";
+    job.fileAccess === "edit-folder" ? "--force --trust" : fetchOnly ? "--trust --sandbox enabled" : "--mode ask --trust";
   const onceCleanup =
     job.repeat === "once"
       ? `
@@ -129,18 +149,22 @@ set -u
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 DIR=${quote(job.folder)}
 OUT="$DIR/${job.id}.txt"
+LOG=${quote(logPath(job))}
+echo "start $(date)" >> "$LOG"
 PROMPT="$(cat ${quote(promptPath(job))})"
 {
   echo "----- $(date) -----"
-  ${quote(job.agentPath)} -p ${modeFlags} --workspace "$DIR" --output-format text "$PROMPT"
-  echo "exit:$?"
-} >"$OUT" 2>>"$DIR/${job.id}.log"
+  ${fetchOnly ? fetchOnlySetup() : ""}${quote(job.agentPath)} -p ${modeFlags} --workspace "$DIR" --output-format text "$PROMPT"
+  status=$?
+  echo "exit:$status"
+  echo "exit:$status $(date)" >> "$LOG"
+} >"$OUT" 2>>"$LOG"
 osascript -e ${quote(`display notification "The result is in ${job.folder}" with title "Local Agent Scheduler"`)} >/dev/null 2>&1 || true
 ${onceCleanup}exit 0
 `;
 }
 
-function plistFor(job: ScheduleJob, when: Date): string {
+export function plistFor(job: ScheduleJob, when: Date): string {
   const calendar = [
     `    <key>Hour</key>`,
     `    <integer>${job.hour}</integer>`,
@@ -172,6 +196,10 @@ ${calendar.join("\n")}
   </dict>
   <key>RunAtLoad</key>
   <false/>
+  <key>StandardOutPath</key>
+  <string>${xml(logPath(job))}</string>
+  <key>StandardErrorPath</key>
+  <string>${xml(logPath(job))}</string>
 </dict>
 </plist>
 `;

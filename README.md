@@ -13,6 +13,8 @@ Open this folder in Cursor and press F5. In the Extension Development Host, run 
 
 `agent` must already be installed and logged in (`agent login`). The result is written into the folder you pick.
 
+Answer-only jobs do not change files. To let those jobs look up live web pages, open Settings and turn on **Local Agent Scheduler: Live Search**. That does not allow file edits or shell commands. Jobs that are allowed to change files are separate.
+
 ## License
 
 Copyright (C) 2026 gyanendrasinghpanwar
