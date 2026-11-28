@@ -18,5 +18,5 @@ if [[ -z "$OVSX_PAT" ]]; then
   exit 1
 fi
 
-npx ovsx create-namespace gyanendrasinghpanwar -p "$OVSX_PAT"
+npx ovsx create-namespace gyanendrasinghpanwar -p "$OVSX_PAT" || true
 npx ovsx publish -p "$OVSX_PAT"

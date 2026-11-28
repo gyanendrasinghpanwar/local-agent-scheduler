@@ -1,6 +1,6 @@
 # Local Agent Scheduler
 
-Phase 1 schedules the Cursor terminal agent on a Mac. See [PHASES.md](PHASES.md) for Windows and Claude, which are not built yet. See [CONTEXT.md](CONTEXT.md) for why this is separate from Cursor’s paid cloud Automations.
+This schedules the Cursor terminal agent on a Mac or a Windows PC. See [PHASES.md](PHASES.md). Claude is not built yet. See [CONTEXT.md](CONTEXT.md) for why this is separate from Cursor’s paid cloud Automations.
 
 ## Run it from source
 

@@ -8,19 +8,20 @@ Read this file and `PHASES.md` before changing the extension.
 
 Cloud Automations run on Cursor's servers. They can work on a connected git repository while the laptop is closed. They cannot read or edit files that exist only on the Mac. This extension is for that local case.
 
-The name stays generic because later phases add Windows and Claude. Do not start those phases unless the user asks.
+The name stays generic because phase 3 can add Claude. Do not start phase 3 unless the user asks.
 
-## Phase 1, built
+## Phase 1 and 2, built
 
-- macOS only. On Windows the command tells the user that phase 2 is not built.
+- macOS uses a LaunchAgent. Windows uses Task Scheduler. Linux is not supported.
 - Cursor terminal agent only. The command is `agent`, installed separately from the Cursor app, usually at `~/.local/bin/agent`.
 - That CLI is included on Cursor Plus. It does not type into the desktop chat. Desktop chats and CLI sessions are separate.
-- You can save more than one schedule. Each job gets its own LaunchAgent, script, and result file.
+- You can save more than one schedule. Each job gets its own schedule entry, script, and result file.
 - The Schedules sidebar lists every saved job with its time and whether it runs once or every day. Click a job to open its folder.
 - Commands: **Local Agent Scheduler: Add Schedule** and **Local Agent Scheduler: Remove Schedule**.
-- The user picks a name, a 24-hour time, once or daily, answer-only or file edits, a prompt, a folder, and whether the Mac should wake.
-- The script, prompt file, result, and log go in the chosen folder.
-- The clock time goes in `~/Library/LaunchAgents/com.localagentscheduler.<id>.plist`. The shell script does not contain the time.
+- The user picks a name, a 24-hour time, once or daily, answer-only or file edits, a prompt, a folder, and whether the computer should wake.
+- The script, prompt file, and result go in the chosen folder.
+- On a Mac, the clock time goes in `~/Library/LaunchAgents/com.localagentscheduler.<id>.plist`.
+- On Windows, the clock time goes in a Task Scheduler task named with the job id under `\LocalAgentScheduler\`. Wake is stored on that task and does not replace other Windows tasks.
 - A one-time job includes the month and day, then the script removes the plist after it runs.
 - A daily job repeats with hour and minute only.
 - Answer-only uses `agent -p --mode ask`. File edits use `agent -p --force`. Both use `--trust` and `--workspace` set to the chosen folder.
@@ -31,9 +32,7 @@ The name stays generic because later phases add Windows and Claude. Do not start
 
 ## Not built
 
-- Phase 2: Windows Task Scheduler, still the Cursor `agent` command. A Windows task can wake the computer.
 - Phase 3: Claude Code (`claude`) as a second runner, with its own install and login.
-- Publishing to a marketplace. There is no commit yet unless the user asks for one.
 
 ## Code map
 
@@ -42,6 +41,8 @@ The name stays generic because later phases add Windows and Claude. Do not start
 | `src/extension.ts` | Command palette flow, warnings, confirmations |
 | `src/scheduleTree.ts` | Sidebar list of saved schedules |
 | `src/mac.ts` | LaunchAgent, script, `pmset` wake, finding `agent` |
+| `src/windows.ts` | Task Scheduler, PowerShell script, wake for one job |
+| `src/scheduler.ts` | Chooses Mac or Windows |
 | `src/store.ts` | Saved jobs in the extension's global storage |
 | `src/types.ts` | Job shape |
 | `PHASES.md` | Phase list |

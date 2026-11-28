@@ -4,7 +4,7 @@ One extension. Later phases add a platform or a runner. They do not start a seco
 
 ## Phase 1 — Mac and Cursor
 
-This is the version in this repo.
+Built.
 
 - Runs on macOS.
 - Calls the Cursor terminal agent (`agent`).
@@ -16,12 +16,12 @@ This is the version in this repo.
 
 ## Phase 2 — Windows and Cursor
 
-Not built yet.
+Built.
 
 - Same setup screen.
-- Windows Task Scheduler instead of a LaunchAgent.
-- The task can wake the computer.
-- Still calls the Cursor `agent` command.
+- Windows Task Scheduler instead of a LaunchAgent. Each job is its own task under `\LocalAgentScheduler\`.
+- The task can wake the PC from sleep. You should stay logged in.
+- Still calls the Cursor `agent` command. Install it in PowerShell with `irm 'https://cursor.com/install?win32=true' | iex`.
 
 ## Phase 3 — Claude
 

@@ -5,4 +5,4 @@ alwaysApply: true
 
 Before changing this extension, read `CONTEXT.md` and `PHASES.md`.
 
-Phase 1 is macOS and the Cursor terminal agent only. Do not add Windows scheduling or Claude unless the user asks for that phase. Keep the awake-computer and closed-lid warnings in the setup flow. A daily Mac wake replaces the existing repeating power schedule, so keep the extra confirmation.
+Phases 1 and 2 are built: macOS and Windows, Cursor terminal agent only. Do not add Claude unless the user asks. Keep the awake-computer warning. On a Mac, a daily wake replaces the existing repeating power schedule, so keep the extra confirmation. On Windows, wake applies only to that task.

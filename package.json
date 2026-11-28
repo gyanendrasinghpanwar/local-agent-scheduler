@@ -1,8 +1,8 @@
 {
   "name": "local-agent-scheduler",
   "displayName": "Local Agent Scheduler",
-  "description": "Schedule the Cursor terminal agent on this Mac. Windows and Claude come in later phases.",
-  "version": "0.1.0",
+  "description": "Schedule the Cursor terminal agent on a Mac or Windows PC.",
+  "version": "0.2.0",
   "publisher": "gyanendrasinghpanwar",
   "license": "GPL-3.0-only",
   "repository": {

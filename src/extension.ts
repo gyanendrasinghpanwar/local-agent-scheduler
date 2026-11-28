@@ -3,12 +3,13 @@ import {
   cancelDailyWake,
   cursorAgentLoggedIn,
   findCursorAgent,
-  formatPmset,
   installJob,
   nextRun,
   scheduleWake,
+  supportsThisComputer,
   uninstallJob,
-} from "./mac";
+} from "./scheduler";
+import { formatWhen } from "./time";
 import { ScheduleTree } from "./scheduleTree";
 import { JobStore } from "./store";
 import { FileAccess, Repeat, ScheduleJob, WakeMode } from "./types";
@@ -29,18 +30,18 @@ export function activate(context: vscode.ExtensionContext): void {
 export function deactivate(): void {}
 
 async function addSchedule(store: JobStore, schedules: ScheduleTree): Promise<void> {
-  if (process.platform !== "darwin") {
-    void vscode.window.showWarningMessage(
-      "Phase 1 runs on a Mac. Windows scheduling is phase 2 and is not built yet.",
-    );
+  if (!supportsThisComputer()) {
+    void vscode.window.showWarningMessage("This extension schedules jobs on macOS and Windows.");
     return;
   }
 
+  const onWindows = process.platform === "win32";
   const agentPath = await findCursorAgent();
   if (!agentPath) {
-    void vscode.window.showErrorMessage(
-      "The Cursor terminal agent is not installed. Install it with: curl https://cursor.com/install -fsS | bash",
-    );
+    const install = onWindows
+      ? "Install it in PowerShell with: irm 'https://cursor.com/install?win32=true' | iex"
+      : "Install it with: curl https://cursor.com/install -fsS | bash";
+    void vscode.window.showErrorMessage(`The Cursor terminal agent is not installed. ${install}`);
     return;
   }
   const loggedIn = await cursorAgentLoggedIn(agentPath);
@@ -132,16 +133,26 @@ async function addSchedule(store: JobStore, schedules: ScheduleTree): Promise<vo
 
   const wakePick = await vscode.window.showQuickPick(
     [
-      { label: "Do not wake the Mac", description: "The Mac must already be awake", wake: "none" as WakeMode },
-      { label: "Wake from sleep", description: "Lid open, and you already logged in", wake: repeatPick.repeat as WakeMode },
+      {
+        label: onWindows ? "Do not wake the PC" : "Do not wake the Mac",
+        description: "The computer must already be awake",
+        wake: "none" as WakeMode,
+      },
+      {
+        label: "Wake from sleep",
+        description: onWindows
+          ? "Task Scheduler wakes this PC for this job"
+          : "Lid open, and you already logged in",
+        wake: repeatPick.repeat as WakeMode,
+      },
     ],
-    { title: "Should the Mac wake for this job?", ignoreFocusOut: true },
+    { title: onWindows ? "Should the PC wake for this job?" : "Should the Mac wake for this job?", ignoreFocusOut: true },
   );
   if (!wakePick) {
     return;
   }
 
-  if (wakePick.wake === "daily") {
+  if (!onWindows && wakePick.wake === "daily") {
     const confirmWake = await vscode.window.showWarningMessage(
       "A daily wake replaces the Mac’s existing repeating power schedule. macOS will ask for your password.",
       { modal: true },
@@ -153,15 +164,20 @@ async function addSchedule(store: JobStore, schedules: ScheduleTree): Promise<vo
   }
 
   const when = nextRun(parsed.hour, parsed.minute);
+  const computer = onWindows ? "Windows PC" : "Mac";
   const summary = [
-    `${name.trim()} will run the Cursor agent on this Mac at ${formatClock(parsed.hour, parsed.minute)}.`,
-    repeatPick.repeat === "once" ? `The first run is ${formatPmset(when)}.` : "It repeats every day.",
+    `${name.trim()} will run the Cursor agent on this ${computer} at ${formatClock(parsed.hour, parsed.minute)}.`,
+    repeatPick.repeat === "once" ? `The first run is ${formatWhen(when)}.` : "It repeats every day.",
     accessPick.fileAccess === "edit-folder"
       ? "The agent may change files in the chosen folder."
       : "The agent will only write its answer into that folder.",
     wakePick.wake === "none"
-      ? "The Mac must be awake. A closed lid will not run the job."
-      : "The Mac will wake one minute earlier if it is asleep with the lid open.",
+      ? onWindows
+        ? "The PC must be awake."
+        : "The Mac must be awake. A closed lid will not run the job."
+      : onWindows
+        ? "Task Scheduler will wake the PC from sleep for this job. Stay logged in."
+        : "The Mac will wake one minute earlier if it is asleep with the lid open.",
     loggedIn ? "The terminal agent is logged in." : "Log in with `agent login` before it runs.",
   ].join(" ");
 
@@ -219,7 +235,7 @@ async function removeSchedule(store: JobStore, schedules: ScheduleTree): Promise
   if (!pick) {
     return;
   }
-  if (pick.job.wake === "daily") {
+  if (process.platform === "darwin" && pick.job.wake === "daily") {
     const confirm = await vscode.window.showWarningMessage(
       "This also cancels the Mac’s repeating wake schedule. macOS will ask for your password.",
       { modal: true },
