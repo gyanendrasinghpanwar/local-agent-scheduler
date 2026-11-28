@@ -1,0 +1,58 @@
+# Context for a new session
+
+Read this file and `PHASES.md` before changing the extension.
+
+## Product
+
+`local-agent-scheduler` schedules an agent on the user's own computer. It is not Cursor's paid cloud Automations.
+
+Cloud Automations run on Cursor's servers. They can work on a connected git repository while the laptop is closed. They cannot read or edit files that exist only on the Mac. This extension is for that local case.
+
+The name stays generic because later phases add Windows and Claude. Do not start those phases unless the user asks.
+
+## Phase 1, built
+
+- macOS only. On Windows the command tells the user that phase 2 is not built.
+- Cursor terminal agent only. The command is `agent`, installed separately from the Cursor app, usually at `~/.local/bin/agent`.
+- That CLI is included on Cursor Plus. It does not type into the desktop chat. Desktop chats and CLI sessions are separate.
+- You can save more than one schedule. Each job gets its own LaunchAgent, script, and result file.
+- The Schedules sidebar lists every saved job with its time and whether it runs once or every day. Click a job to open its folder.
+- Commands: **Local Agent Scheduler: Add Schedule** and **Local Agent Scheduler: Remove Schedule**.
+- The user picks a name, a 24-hour time, once or daily, answer-only or file edits, a prompt, a folder, and whether the Mac should wake.
+- The script, prompt file, result, and log go in the chosen folder.
+- The clock time goes in `~/Library/LaunchAgents/com.localagentscheduler.<id>.plist`. The shell script does not contain the time.
+- A one-time job includes the month and day, then the script removes the plist after it runs.
+- A daily job repeats with hour and minute only.
+- Answer-only uses `agent -p --mode ask`. File edits use `agent -p --force`. Both use `--trust` and `--workspace` set to the chosen folder.
+- Wake uses `pmset` one minute before the job. macOS asks for an administrator password.
+- A one-time wake is additive. A daily wake replaces the Mac's existing repeating power schedule, so the extension asks first.
+- Wake works from sleep when the lid is open and the user is already logged in. A closed laptop lid usually stays asleep.
+- If `agent` is missing, setup stops and shows the install command. If it is not logged in, setup warns and can continue.
+
+## Not built
+
+- Phase 2: Windows Task Scheduler, still the Cursor `agent` command. A Windows task can wake the computer.
+- Phase 3: Claude Code (`claude`) as a second runner, with its own install and login.
+- Publishing to a marketplace. There is no commit yet unless the user asks for one.
+
+## Code map
+
+| File | Role |
+|---|---|
+| `src/extension.ts` | Command palette flow, warnings, confirmations |
+| `src/scheduleTree.ts` | Sidebar list of saved schedules |
+| `src/mac.ts` | LaunchAgent, script, `pmset` wake, finding `agent` |
+| `src/store.ts` | Saved jobs in the extension's global storage |
+| `src/types.ts` | Job shape |
+| `PHASES.md` | Phase list |
+| `README.md` | How to run from source |
+
+Compile with `npm run compile`. Press F5 in this folder to open an Extension Development Host.
+
+## Decisions to keep
+
+- One extension package. Platform and runner differences stay behind the existing Mac code, not a second repo.
+- Show the awake-computer warning in the setup screen. Do not hide the closed-lid limit.
+- Do not call `pmset repeat` without the extra confirmation. It replaces the user's repeating power schedule.
+- Do not put the prompt inside the shell script as raw text. It is written to a prompt file and read from there.
+- An earlier hand-made one-time job may still exist beside this repo: `~/Desktop/Ai/ai-news-once.sh` and a LaunchAgent named `com.gyanendra.ai-news-once`. That job is not this extension. Leave it alone unless the user asks.

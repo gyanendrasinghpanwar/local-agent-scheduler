@@ -1,0 +1,8 @@
+---
+description: Project handoff for the local agent scheduler
+alwaysApply: true
+---
+
+Before changing this extension, read `CONTEXT.md` and `PHASES.md`.
+
+Phase 1 is macOS and the Cursor terminal agent only. Do not add Windows scheduling or Claude unless the user asks for that phase. Keep the awake-computer and closed-lid warnings in the setup flow. A daily Mac wake replaces the existing repeating power schedule, so keep the extra confirmation.

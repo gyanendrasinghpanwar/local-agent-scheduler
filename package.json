@@ -1,0 +1,69 @@
+{
+  "name": "local-agent-scheduler",
+  "displayName": "Local Agent Scheduler",
+  "description": "Schedule the Cursor terminal agent on this Mac. Windows and Claude come in later phases.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "localAgentScheduler",
+          "title": "Schedules",
+          "icon": "$(calendar)"
+        }
+      ]
+    },
+    "views": {
+      "localAgentScheduler": [
+        {
+          "id": "localAgentScheduler.schedules",
+          "name": "Schedules"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "localAgentScheduler.schedules",
+        "contents": "No schedules yet.\n[Add a schedule](command:localAgentScheduler.addSchedule)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "localAgentScheduler.addSchedule",
+        "title": "Local Agent Scheduler: Add Schedule",
+        "icon": "$(add)"
+      },
+      {
+        "command": "localAgentScheduler.removeSchedule",
+        "title": "Local Agent Scheduler: Remove Schedule"
+      },
+      {
+        "command": "localAgentScheduler.openSchedule",
+        "title": "Local Agent Scheduler: Open Schedule Folder"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "localAgentScheduler.addSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.6.0"
+  }
+}
