@@ -54,7 +54,9 @@ Compile with `npm run compile`. Run `npm test` before changing schedule, result-
 
 Cursor installs this from Open VSX. A separate VSIX upload is not required.
 
-Before publishing again, bump `version` in `package.json`. Then run `npm run publish:openvsx`. That script builds the package and publishes it. The current published version is 0.3.6.
+Before publishing again, bump `version` in `package.json`. Then run `npm run publish:openvsx`. That script builds the package and publishes it. The current public version is 0.3.6. Confirm that with `https://open-vsx.org/api/gyanendrasinghpanwar/local-agent-scheduler/<version>` before writing a new version here. The CLI line `Published` only means Open VSX stored the file.
+
+Open VSX can store a version and leave it inactive. Inactive versions are hidden, and the public page stays on the last active version. Do not unpublish an inactive version. Open VSX never reuses a version number, including one that was removed. 0.3.5 was uploaded, left inactive, then deleted, so that number cannot be published again. Publish the next version instead.
 
 The Open VSX token stays in `~/.config/open-vsx-token`, or in `.open-vsx-token` in this folder. `.open-vsx-token` is gitignored. Never commit or paste the token.
 
@@ -65,4 +67,5 @@ The Open VSX token stays in `~/.config/open-vsx-token`, or in `.open-vsx-token` 
 - Do not call `pmset repeat` without the extra confirmation. It replaces the user's repeating power schedule.
 - Do not put the prompt inside the shell script as raw text. It is written to a prompt file and read from there.
 - Live search is the setting `localAgentScheduler.liveSearch`. Leave it off unless the user turns it on. Do not turn it on by using `--force` for an answer-only job.
+- Do not unpublish an Open VSX version that is missing from the public page. Bump the version and publish that new number. Do not record a version as published until its API URL shows it.
 - An earlier hand-made one-time job may still exist beside this repo: `~/Desktop/Ai/ai-news-once.sh` and a LaunchAgent named `com.gyanendra.ai-news-once`. That job is not this extension. Leave it alone unless the user asks.
