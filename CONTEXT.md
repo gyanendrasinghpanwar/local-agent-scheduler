@@ -16,8 +16,8 @@ The name stays generic because phase 3 can add Claude. Do not start phase 3 unle
 - Cursor terminal agent only. The command is `agent`, installed separately from the Cursor app, usually at `~/.local/bin/agent`.
 - That CLI is included on Cursor Plus. It does not type into the desktop chat. Desktop chats and CLI sessions are separate.
 - You can save more than one schedule. Each job gets its own schedule entry, script, and result file.
-- The Schedules sidebar lists every saved job with its time and whether it runs once or every day. Click a job to open its folder.
-- Commands: **Local Agent Scheduler: Add Schedule** and **Local Agent Scheduler: Remove Schedule**.
+- The Schedules sidebar lists every saved job. Each row has Edit, Delete, and Open folder. When the answer file exists, the row says done and Open result shows that file and the folder in Finder.
+- Commands: **Local Agent Scheduler: Add Schedule**, **Edit Schedule**, and **Delete Schedule**.
 - The user picks a name, a 24-hour time, once or daily, answer-only or file edits, a prompt, a folder, and whether the computer should wake.
 - The script, prompt file, and result go in the chosen folder.
 - On a Mac, the clock time goes in `~/Library/LaunchAgents/com.localagentscheduler.<id>.plist`.

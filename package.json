@@ -2,7 +2,7 @@
   "name": "local-agent-scheduler",
   "displayName": "Local Agent Scheduler",
   "description": "Schedule the Cursor terminal agent on a Mac or Windows PC.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "gyanendrasinghpanwar",
   "license": "GPL-3.0-only",
   "repository": {
@@ -45,12 +45,24 @@
         "icon": "$(add)"
       },
       {
+        "command": "localAgentScheduler.editSchedule",
+        "title": "Local Agent Scheduler: Edit Schedule",
+        "icon": "$(edit)"
+      },
+      {
         "command": "localAgentScheduler.removeSchedule",
-        "title": "Local Agent Scheduler: Remove Schedule"
+        "title": "Local Agent Scheduler: Delete Schedule",
+        "icon": "$(trash)"
       },
       {
         "command": "localAgentScheduler.openSchedule",
-        "title": "Local Agent Scheduler: Open Schedule Folder"
+        "title": "Local Agent Scheduler: Open Folder",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "localAgentScheduler.openResult",
+        "title": "Local Agent Scheduler: Open Result",
+        "icon": "$(go-to-file)"
       }
     ],
     "menus": {
@@ -59,6 +71,48 @@
           "command": "localAgentScheduler.addSchedule",
           "when": "view == localAgentScheduler.schedules",
           "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "localAgentScheduler.openResult",
+          "when": "view == localAgentScheduler.schedules && viewItem == resultReady",
+          "group": "inline"
+        },
+        {
+          "command": "localAgentScheduler.openSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "inline"
+        },
+        {
+          "command": "localAgentScheduler.editSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "inline"
+        },
+        {
+          "command": "localAgentScheduler.removeSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "inline"
+        },
+        {
+          "command": "localAgentScheduler.editSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "1_modify"
+        },
+        {
+          "command": "localAgentScheduler.removeSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "1_modify"
+        },
+        {
+          "command": "localAgentScheduler.openResult",
+          "when": "view == localAgentScheduler.schedules && viewItem == resultReady",
+          "group": "2_open"
+        },
+        {
+          "command": "localAgentScheduler.openSchedule",
+          "when": "view == localAgentScheduler.schedules",
+          "group": "2_open"
         }
       ]
     }

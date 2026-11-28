@@ -27,6 +27,17 @@ export class JobStore {
     await this.save(jobs);
   }
 
+  async replace(job: ScheduleJob): Promise<void> {
+    const jobs = await this.list();
+    const index = jobs.findIndex((item) => item.id === job.id);
+    if (index === -1) {
+      jobs.push(job);
+    } else {
+      jobs[index] = job;
+    }
+    await this.save(jobs);
+  }
+
   async remove(id: string): Promise<ScheduleJob | undefined> {
     const jobs = await this.list();
     const job = jobs.find((item) => item.id === id);
